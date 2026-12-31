@@ -1,0 +1,43 @@
+name: Build Layvura Native APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip Project
+        run: unzip -o Layvura-Studio-Native-Phase1-v2.zip -d project
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build Debug APK
+        working-directory: ./project
+        run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: |
+          mkdir -p release-apk
+          cp project/app/build/outputs/apk/debug/app-debug.apk release-apk/Layvura-Studio-Native-v1.0.0.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Layvura-Studio-Native-v1.0.0
+          path: release-apk/Layvura-Studio-Native-v1.0.0.apk
